@@ -52,7 +52,7 @@ def ensure_schema_columns() -> None:
         "session_url": "VARCHAR(255)",
         "session_key_b64": "VARCHAR(64)",
         "session_iv_b64": "VARCHAR(64)",
-        "session_timestamp": "INTEGER",
+        "session_timestamp": "BIGINT",
         "online_ip_port": "VARCHAR(120)",
         "session_expires_at": ts_type,
     }
