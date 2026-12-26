@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite DB & uploaded/guest credentials
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.dat
+guest100067.txt
+
+# Local tools & reference folders
+platform-tools/
+free-fire-guild-bot-tcp/
+TCPUNFAIR/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

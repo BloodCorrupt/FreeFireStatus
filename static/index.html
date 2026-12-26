@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Fire Live Status Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-wrapper hidden">
+    <div class="login-card">
+      <div class="brand-badge">FREE FIRE // STATUS PANEL</div>
+      <h1>Operator Sign In</h1>
+      <p class="muted">Protected dashboard for live friend activity &amp; guest account management.</p>
+      <form id="login-form">
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="login-username" autocomplete="username" required placeholder="admin" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••" />
+        </label>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo">
+          <span class="logo-dot" id="conn-dot"></span>
+          <span class="logo-text">FF STATUS</span>
+        </div>
+        <span class="pill pill-subtle" id="db-badge">DB: sqlite</span>
+        <span class="pill pill-demo hidden" id="demo-badge">DEMO MODE</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="switcher-wrap">
+          <label for="account-switcher" class="sr-only">Active Account</label>
+          <select id="account-switcher" class="select"></select>
+        </div>
+        <button id="btn-open-upload" class="btn btn-primary">+ Upload Account</button>
+        <button id="btn-manage-accounts" class="btn btn-ghost">Accounts</button>
+        <button id="btn-logout" class="btn btn-ghost">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ACTIVE ACCOUNT BANNER -->
+      <section class="account-banner" id="account-banner">
+        <div class="account-meta">
+          <div>
+            <div class="eyebrow">ACTIVE BOT ACCOUNT</div>
+            <h2 id="active-name">No account selected</h2>
+            <div class="meta-sub" id="active-sub">Upload a guest100067.dat / .txt file to begin</div>
+          </div>
+        </div>
+        <div class="account-actions">
+          <span class="state-badge" id="active-state">idle</span>
+          <button id="btn-refresh" class="btn btn-secondary">Refresh Now</button>
+        </div>
+      </section>
+
+      <div id="connection-error" class="alert alert-error hidden"></div>
+
+      <!-- STATS ROW -->
+      <section class="stats-grid">
+        <button class="stat-card active" data-filter="all">
+          <span class="stat-label">Total Friends</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </button>
+        <button class="stat-card stat-match" data-filter="in_match">
+          <span class="stat-label">In Match</span>
+          <span class="stat-value" id="stat-match">0</span>
+        </button>
+        <button class="stat-card stat-squad" data-filter="in_squad">
+          <span class="stat-label">In Squad</span>
+          <span class="stat-value" id="stat-squad">0</span>
+        </button>
+        <button class="stat-card stat-online" data-filter="online">
+          <span class="stat-label">In Lobby</span>
+          <span class="stat-value" id="stat-online">0</span>
+        </button>
+        <button class="stat-card stat-room" data-filter="in_room">
+          <span class="stat-label">In Room</span>
+          <span class="stat-value" id="stat-room">0</span>
+        </button>
+        <button class="stat-card stat-offline" data-filter="offline">
+          <span class="stat-label">Offline</span>
+          <span class="stat-value" id="stat-offline">0</span>
+        </button>
+      </section>
+
+      <!-- UID CHECKER -->
+      <section class="checker-panel">
+        <form id="uid-checker-form" class="checker-form">
+          <input type="text" id="uid-checker-input" placeholder="Check any Player UID (e.g. 2187203701) &amp; send friend request..." />
+          <button type="submit" class="btn btn-primary" id="btn-check-uid">Check UID</button>
+          <button type="button" class="btn btn-secondary" id="btn-save-uid">+ Save UID</button>
+        </form>
+        <div id="checker-error" class="alert alert-error hidden"></div>
+        <div id="checker-result" class="checker-card hidden"></div>
+      </section>
+
+      <!-- SAVED UIDS WATCHLIST -->
+      <section id="tracked-section" class="tracked-section hidden">
+        <div class="section-header">
+          <h3>Saved UIDs Watchlist</h3>
+          <span class="muted" style="font-size:12px;">Live TCP status polling (even if not on friend list)</span>
+        </div>
+        <div id="tracked-grid" class="friends-grid"></div>
+      </section>
+
+      <!-- FILTER BAR -->
+      <section class="toolbar">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Search friend name or UID..." />
+        </div>
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="active">Online &amp; Playing</button>
+          <button class="filter-pill" data-filter="in_match">In Match</button>
+          <button class="filter-pill" data-filter="in_squad">In Squad</button>
+          <button class="filter-pill" data-filter="online">Lobby</button>
+          <button class="filter-pill" data-filter="offline">Offline</button>
+        </div>
+      </section>
+
+      <!-- FRIEND LIST -->
+      <section id="friends-grid" class="friends-grid"></section>
+      <div id="friends-empty" class="empty-state hidden">
+        <h3>No friends to display</h3>
+        <p class="muted">Upload and activate a guest account, or adjust your search/filter.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div id="upload-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="upload-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add Guest Account</h3>
+        <button class="icon-btn" data-close="upload-modal">&times;</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="file-tab">Upload .dat / .txt</button>
+        <button class="tab" data-tab="manual-tab">Manual UID / Password</button>
+      </div>
+
+      <form id="upload-form" class="tab-panel" data-panel="file-tab">
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="guest-file" accept=".dat,.txt,.json" hidden />
+          <span class="dropzone-title" id="dropzone-title">Drop guest100067.dat or click to browse</span>
+          <span class="dropzone-sub">Supports Garena guest .dat, .txt, or .json files</span>
+        </label>
+        <label class="field">
+          <span>Account Label (optional)</span>
+          <input type="text" id="upload-label" placeholder="e.g. Main IND Bot" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="upload-activate" checked />
+          <span>Switch to this account immediately</span>
+        </label>
+        <div id="upload-error" class="alert alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="upload-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Database</button>
+        </div>
+      </form>
+
+      <form id="manual-form" class="tab-panel hidden" data-panel="manual-tab">
+        <label class="field">
+          <span>Account Label</span>
+          <input type="text" id="manual-label" placeholder="e.g. Guild Bot #2" />
+        </label>
+        <label class="field">
+          <span>Guest UID</span>
+          <input type="text" id="manual-uid" required placeholder="8621057362" />
+        </label>
+        <label class="field">
+          <span>Guest Password (Hex)</span>
+          <input type="text" id="manual-password" required placeholder="BE41897B..." />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="manual-activate" checked />
+          <span>Switch to this account immediately</span>
+        </label>
+        <div id="manual-error" class="alert alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="upload-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANAGE ACCOUNTS MODAL -->
+  <div id="accounts-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="accounts-modal"></div>
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <h3>Saved Guest Accounts</h3>
+        <button class="icon-btn" data-close="accounts-modal">&times;</button>
+      </div>
+      <div id="accounts-list" class="accounts-list"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
