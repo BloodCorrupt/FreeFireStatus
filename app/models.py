@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import BigInteger, Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -31,7 +31,7 @@ class GuestAccount(Base):
     session_url = Column(String(255), nullable=True)
     session_key_b64 = Column(String(64), nullable=True)
     session_iv_b64 = Column(String(64), nullable=True)
-    session_timestamp = Column(Integer, nullable=True)
+    session_timestamp = Column(BigInteger, nullable=True)
     online_ip_port = Column(String(120), nullable=True)
     session_expires_at = Column(DateTime(timezone=True), nullable=True)
 
